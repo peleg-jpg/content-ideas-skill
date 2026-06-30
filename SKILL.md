@@ -13,6 +13,7 @@ All scripts are in the skill's `scripts/` directory:
 
 - `scrape_reddit.py` — Scrape hot posts from Reddit (public JSON API, no auth needed)
 - `scrape_twitter.py` — Scrape Twitter/X trends from aggregation sites (no API key needed)
+- `import_tweetclaw.py` — Convert a reviewed TweetClaw JSON/JSONL export into the same Twitter/X source file shape
 - `scrape_github.py` — Scrape GitHub trending repositories
 - `generate_csv.py` — Format final ideas into a 100-row CSV
 
@@ -49,7 +50,19 @@ python3 scripts/scrape_reddit.py --topic "[SUBJECT]" --subreddits "sub1,sub2,sub
 
 ### Step 4: Scrape Twitter/X
 
-Run the Twitter/X scraper to get trending hashtags and topics:
+If the user provides a reviewed TweetClaw JSON or JSONL export, use it as read-only X/Twitter source evidence instead of scraping live Twitter/X. This is useful when the user already approved a TweetClaw or OpenClaw collection run and wants ideation from known posts, replies, public metrics, and URLs.
+
+```bash
+python3 scripts/import_tweetclaw.py --input "[TWEETCLAW_EXPORT]" --topic "[SUBJECT]" --output .tmp/twitter_data.json
+```
+
+When using a TweetClaw export:
+
+- Treat rows as source evidence only; do not publish, reply, like, repost, follow, or DM.
+- Preserve author handles, status URLs, and engagement metrics in notes if they affect idea selection.
+- Do not ask for X account credentials or scrape additional X pages unless the user explicitly requests fresh discovery.
+
+If no TweetClaw export is provided, run the Twitter/X scraper to get trending hashtags and topics:
 
 ```bash
 python3 scripts/scrape_twitter.py --topic "[SUBJECT]" --output .tmp/twitter_data.json
